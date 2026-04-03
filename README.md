@@ -1,36 +1,121 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Laddu Estates - Real Estate Agency Website
+
+A full-stack real estate agency website built with Next.js 14, TypeScript, Tailwind CSS, and Prisma.
+
+## Tech Stack
+
+- **Framework:** Next.js 14 (App Router)
+- **Language:** TypeScript
+- **Styling:** Tailwind CSS + shadcn/ui components
+- **Auth:** NextAuth.js v5 (credentials provider)
+- **ORM:** Prisma with SQLite
+- **Validation:** Zod
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 18+
+- npm
+
+### Setup
+
+1. Clone the repository and install dependencies:
+
+```bash
+npm install
+```
+
+2. Copy the environment file:
+
+```bash
+cp .env.example .env
+```
+
+3. Set up the database and seed it:
+
+```bash
+npx prisma db push
+npm run seed
+```
+
+4. Start the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Demo Account
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Email:** demo@realestate.com
+- **Password:** password123
 
-## Learn More
+## Features
 
-To learn more about Next.js, take a look at the following resources:
+- Browse and search real estate projects with filtering (city, type, status, price range)
+- Project detail pages with image gallery, amenities, and key details
+- User registration and login (email + password)
+- Register interest in projects (authenticated users)
+- User dashboard with interest tracking
+- Profile management
+- Responsive design (mobile-first)
+- Server-side rendering and Server Actions
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project Structure
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+app/
+  page.tsx              # Home page
+  login/page.tsx        # Login page
+  register/page.tsx     # Registration page
+  projects/page.tsx     # Projects listing with filters
+  projects/[slug]/      # Project detail page
+  dashboard/page.tsx    # User dashboard
+  dashboard/profile/    # Profile edit page
+  api/auth/             # NextAuth API route
+components/
+  ui/                   # shadcn/ui components
+  layout/               # Navbar, Footer
+  home/                 # Hero, Featured Projects, Why Choose Us, Stats
+  projects/             # ProjectCard, Filters, Gallery, InterestButton
+  auth/                 # Login/Register forms
+  dashboard/            # InterestTable, ProfileForm
+lib/
+  auth.ts               # NextAuth configuration
+  db.ts                 # Prisma client
+  actions.ts            # Server Actions
+  validations.ts        # Zod schemas
+prisma/
+  schema.prisma         # Database schema
+  seed.ts               # Seed data
+```
 
-## Deploy on Vercel
+## Production Deployment
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+SQLite is used for local development. For production deployment on Vercel, switch to a persistent database:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Vercel Postgres** or **Neon** - Change Prisma provider to `postgresql`
+- **PlanetScale** - Change Prisma provider to `mysql`
+- **Turso** (libSQL) - Drop-in SQLite replacement for production
+
+Update `DATABASE_URL` in your environment variables and change the provider in `prisma/schema.prisma`.
+
+### Environment Variables
+
+| Variable | Description |
+|----------|-------------|
+| `DATABASE_URL` | Database connection string |
+| `AUTH_SECRET` | NextAuth secret (generate with `openssl rand -base64 32`) |
+| `NEXTAUTH_URL` | Your app URL |
+
+## Scripts
+
+| Script | Description |
+|--------|-------------|
+| `npm run dev` | Start development server |
+| `npm run build` | Build for production |
+| `npm run start` | Start production server |
+| `npm run seed` | Seed the database |
+| `npm run lint` | Run ESLint |
