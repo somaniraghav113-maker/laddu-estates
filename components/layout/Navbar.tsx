@@ -9,7 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Menu, X, User, LogOut, LayoutDashboard } from "lucide-react";
+import { Menu, X, User, LogOut, LayoutDashboard, Settings } from "lucide-react";
 import { useState } from "react";
 
 export default function Navbar() {
@@ -56,6 +56,14 @@ export default function Navbar() {
                     Dashboard
                   </Link>
                 </DropdownMenuItem>
+                {(session.user as { role?: string }).role === "admin" && (
+                  <DropdownMenuItem asChild>
+                    <Link href="/admin/projects" className="gap-2">
+                      <Settings className="h-4 w-4" />
+                      Manage Projects
+                    </Link>
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem
                   onClick={() => signOut({ callbackUrl: "/" })}
                   className="gap-2"
@@ -121,6 +129,15 @@ export default function Navbar() {
                 >
                   Dashboard
                 </Link>
+                {(session.user as { role?: string }).role === "admin" && (
+                  <Link
+                    href="/admin/projects"
+                    className="text-sm font-medium text-gray-600"
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    Manage Projects
+                  </Link>
+                )}
                 <button
                   onClick={() => {
                     setMobileOpen(false);

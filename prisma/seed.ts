@@ -338,13 +338,14 @@ async function main() {
   await prisma.project.deleteMany();
   await prisma.user.deleteMany();
 
-  // Create demo user
+  // Create admin user
   await prisma.user.create({
     data: {
-      name: "Demo User",
+      name: "Admin",
       email: "demo@realestate.com",
       password: hashSync("password123", 10),
       phone: "+91 9876543210",
+      role: "admin",
     },
   });
 

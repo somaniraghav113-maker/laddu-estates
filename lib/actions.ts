@@ -4,7 +4,12 @@ import { db } from "@/lib/db";
 import { auth, signIn } from "@/lib/auth";
 import { hash } from "bcryptjs";
 import { revalidatePath } from "next/cache";
-import { registerSchema, profileSchema, interestSchema } from "./validations";
+import {
+  registerSchema,
+  profileSchema,
+  interestSchema,
+  projectSchema,
+} from "./validations";
 import { AuthError } from "next-auth";
 
 export async function registerUser(formData: FormData) {
@@ -137,5 +142,124 @@ export async function updateProfile(formData: FormData) {
   });
 
   revalidatePath("/dashboard/profile");
+  return { success: true };
+}
+
+async function requireAdmin() {
+  const session = await auth();
+  if (!session?.user?.id) return null;
+  const user = await db.user.findUnique({ where: { id: session.user.id } });
+  if (!user || user.role !== "admin") return null;
+  return user;
+}
+
+export async function createProject(formData: FormData) {
+  const admin = await requireAdmin();
+  if (!admin) return { error: "Unauthorized" };
+
+  const raw = {
+    title: formData.get("title") as string,
+    slug: formData.get("slug") as string,
+    description: formData.get("description") as string,
+    longDescription: (formData.get("longDescription") as string) || undefined,
+    price: formData.get("price") as string,
+    priceLabel: formData.get("priceLabel") as string,
+    location: formData.get("location") as string,
+    city: formData.get("city") as string,
+    state: formData.get("state") as string,
+    type: formData.get("type") as string,
+    status: formData.get("status") as string,
+    bedrooms: (formData.get("bedrooms") as string) || undefined,
+    area: (formData.get("area") as string) || undefined,
+    amenities: formData.get("amenities") as string,
+    images: formData.get("images") as string,
+    featured: formData.get("featured") as string,
+  };
+
+  const parsed = projectSchema.safeParse(raw);
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0].message };
+  }
+
+  const existing = await db.project.findUnique({
+    where: { slug: parsed.data.slug },
+  });
+  if (existing) {
+    return { error: "A project with this slug already exists" };
+  }
+
+  await db.project.create({
+    data: {
+      ...parsed.data,
+      longDescription: parsed.data.longDescription || null,
+      bedrooms: parsed.data.bedrooms || null,
+      area: parsed.data.area || null,
+    },
+  });
+
+  revalidatePath("/projects");
+  revalidatePath("/admin/projects");
+  return { success: true };
+}
+
+export async function updateProject(projectId: string, formData: FormData) {
+  const admin = await requireAdmin();
+  if (!admin) return { error: "Unauthorized" };
+
+  const raw = {
+    title: formData.get("title") as string,
+    slug: formData.get("slug") as string,
+    description: formData.get("description") as string,
+    longDescription: (formData.get("longDescription") as string) || undefined,
+    price: formData.get("price") as string,
+    priceLabel: formData.get("priceLabel") as string,
+    location: formData.get("location") as string,
+    city: formData.get("city") as string,
+    state: formData.get("state") as string,
+    type: formData.get("type") as string,
+    status: formData.get("status") as string,
+    bedrooms: (formData.get("bedrooms") as string) || undefined,
+    area: (formData.get("area") as string) || undefined,
+    amenities: formData.get("amenities") as string,
+    images: formData.get("images") as string,
+    featured: formData.get("featured") as string,
+  };
+
+  const parsed = projectSchema.safeParse(raw);
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0].message };
+  }
+
+  const slugConflict = await db.project.findFirst({
+    where: { slug: parsed.data.slug, NOT: { id: projectId } },
+  });
+  if (slugConflict) {
+    return { error: "A project with this slug already exists" };
+  }
+
+  await db.project.update({
+    where: { id: projectId },
+    data: {
+      ...parsed.data,
+      longDescription: parsed.data.longDescription || null,
+      bedrooms: parsed.data.bedrooms || null,
+      area: parsed.data.area || null,
+    },
+  });
+
+  revalidatePath("/projects");
+  revalidatePath("/admin/projects");
+  return { success: true };
+}
+
+export async function deleteProject(projectId: string) {
+  const admin = await requireAdmin();
+  if (!admin) return { error: "Unauthorized" };
+
+  await db.interest.deleteMany({ where: { projectId } });
+  await db.project.delete({ where: { id: projectId } });
+
+  revalidatePath("/projects");
+  revalidatePath("/admin/projects");
   return { success: true };
 }
